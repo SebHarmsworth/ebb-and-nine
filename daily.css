@@ -1,0 +1,31 @@
+/* The daily sudoku board. Sits inside the studio site's daily page. */
+#daily{--bg:#f7c873;--sand:#fff1d2;--pool:#12687a;--water:#7fd0e0}
+#daily.high{--bg:#7fd0e0;--water:#f7c873}
+#board{justify-self:center;width:min(100%,600px,max(300px,calc(100svh - 130px)));aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:var(--sand);border:4px solid var(--navy);border-radius:14px;overflow:hidden;container-type:inline-size}
+#daily #board button{--u:calc(100cqw/var(--n));position:relative;min-height:0;padding:0;border-radius:0;background:var(--sand);display:grid;place-items:center;aspect-ratio:1;font:600 calc(var(--u)*.6)/1 Fredoka,sans-serif;box-shadow:inset -1px -1px 0 #14395138;color:#a92f16;overflow:hidden}
+#daily #board .giv{color:var(--navy)}
+#board .br{border-right:3px solid var(--navy)!important}#board .bb{border-bottom:3px solid var(--navy)!important}
+.wet i,.wet{transition:background .6s}
+#board .wet{position:absolute;inset:0;background:var(--pool);box-shadow:inset -1px -1px 0 #ffffff45}
+.high #board .wet{background:#0b5394}
+#daily #board .pool{color:#ffe48f}#daily #board .pool.giv{color:#fff}
+#daily #board .same{box-shadow:inset 0 0 0 3px #f08a1d}
+#board .same .wet{box-shadow:inset 0 0 0 3px #f08a1d;border-radius:0!important}
+#board .bad .d{background:#c8261c;color:#fff;border-radius:50%;width:1.35em;height:1.35em;display:grid;place-items:center}
+#daily #board .sel{outline:4px solid #f08a1d;outline-offset:-4px;z-index:2}
+#board .sel::after{content:"";position:absolute;inset:0;border:4px solid #f08a1d;box-shadow:inset 0 0 0 2px #fff}
+#board .tip::after{content:"";position:absolute;inset:0;border:5px solid #fff;box-shadow:inset 0 0 0 3px #a92f16}
+.d,.q,.nt{position:relative}
+#board .q{position:absolute;right:13%;bottom:9%;font-size:max(10px,calc(var(--u)*.25));opacity:.9}
+.nt{display:grid;grid-template-columns:repeat(3,1fr);width:88%;height:88%;place-items:center;font:700 max(9px,calc(var(--u)*.24))/1 Nunito,sans-serif}
+.turn .pool .d{animation:tide .5s both;animation-delay:calc((var(--n) - 1 - var(--r))*60ms)}
+@keyframes tide{from{transform:rotateX(180deg) translateY(-40%);opacity:0}}
+#daily #tide{background:var(--pool);color:#fff;min-height:50px;font-size:17px}
+#daily.high #tide{background:#fff;color:var(--navy)}
+#pad{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+#daily #pad button{padding:0;min-height:54px;font:600 25px/1 Fredoka,sans-serif;display:grid;place-items:center;align-content:center;gap:3px}
+#pad small{font:700 13px/1 Nunito,sans-serif}
+#pad .out{opacity:.45}
+#daily .acts [aria-pressed=true]{background:var(--navy);color:#fff}
+@media(max-width:480px){#board{border-width:3px}#pad{gap:4px}}
+@media(orientation:landscape) and (max-height:540px){#board{width:min(calc(100svh - 12px),46vw)}#daily #pad button{min-height:46px}#daily #tide{min-height:44px}}
