@@ -25,6 +25,8 @@
 #pad{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
 #daily #pad button{padding:0;min-height:54px;font:600 25px/1 Fredoka,sans-serif;display:grid;place-items:center;align-content:center;gap:3px}
 #pad small{font:700 13px/1 Nunito,sans-serif}
+#daily .acts{gap:5px}#daily .acts button{padding:0 1px;font-size:15px}
+#pad button:nth-child(5) small{font-size:12px;letter-spacing:-.04em}
 #pad .out{opacity:.45}
 #daily .acts [aria-pressed=true]{background:var(--navy);color:#fff}
 @media(max-width:480px){#board{border-width:3px}#pad{gap:4px}}

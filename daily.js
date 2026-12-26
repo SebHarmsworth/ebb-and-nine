@@ -431,6 +431,8 @@ const Days=(()=>{
   l.s=q.end;return l}
  return{make}})();
 if(typeof document!=='undefined'){
+// Restart lives here rather than in the page, so the page and this file never have to change together.
+const re=mk('button','',$('acts')),again=mk('button');re.type=again.type='button';re.id='re';re.textContent='Restart';again.id='again';again.textContent='Play it again';$('next').after(again);
 let api,l,hist=[],sel=-1,high=false,notes=false,tip=null,say='';
 const H=()=>api.h,cur=()=>hist[hist.length-1],seen=(v,c)=>Eng.atHigh(v,high&&l.p[c],l.n),isWon=()=>Eng.won(cur().b,l.p,l.n);
 function load(a){api=a;l=Days.make(api.day);const h=H();hist=[{b:h.b?h.b.slice():l.g.slice(),m:h.m?h.m.slice():l.g.map(()=>0)}];sel=-1;tip=null;say='';notes=false;high=isWon();$('daily').style.setProperty('--n',l.n);
@@ -475,10 +477,13 @@ function paint(){const{n,g,p}=l,G=Eng.geo(n),{b,m}=cur(),w=isWon(),x=Eng.clashes
   e.setAttribute('aria-label',`Row ${r+1}, column ${k+1}, ${p[c]?'pool':'sand'}, ${v?t+(g[c]?', given':''):nl.length?'notes '+nl.join(' '):'empty'}${bad?', clash':''}`);
   e.onclick=()=>{sel=sel===c?-1:c;tip=null;say='';paint()}});
  if(foc!=null&&sel>=0)B.children[sel].focus({preventScroll:true});
- $('pad').hidden=$('acts').hidden=w;
+ $('pad').hidden=$('acts').hidden=w;again.hidden=!w;re.disabled=!b.some((v,i)=>v&&!g[i])&&!m.some(Boolean);
  $('pad').replaceChildren(...[...Array(n)].map((_,i)=>{const v=i+1,e=mk('button'),q=Eng.flip(v,n);e.append(''+v);mk('small','',e).textContent=q===v?'stays':q;if(n-b.filter((y,c)=>seen(y,c)===v).length<=0)e.className='out';e.setAttribute('aria-label',`${v}, ${q===v?'stays the same at high tide':'partner '+q}`);e.onclick=()=>put(v);return e}));
- $('msg').className=w?'win':'';$('msg').textContent=w&&D?`Right at both tides, in ${api.clock(D[0])}.${D[1]?'':' No hints, either.'}`:say||clashText(x)||(high?'High tide. Every pool now shows its partner.':hist.length<2&&!H().b?'Tap an empty square, then a number.':'');
+ $('msg').className=w?'win':'';$('msg').textContent=w&&D?H().again?`Right at both tides. Your first go, ${api.clock(D[0])}, is the one we keep.`:`Right at both tides, in ${api.clock(D[0])}.${D[1]?'':' No hints, either.'}`:say||clashText(x)||(high?'High tide. Every pool now shows its partner.':hist.length<2&&!H().b?'Tap an empty square, then a number.':'');
  $('tide').textContent=high?'Let the tide go out':'Bring the tide in';$('un').disabled=hist.length<2;$('no').setAttribute('aria-pressed',notes)}
+// The first go is the one that counts: the clock and hints carry on through a restart, and a finished result is never replaced.
+const restart=()=>{const w=isWon(),x={b:l.g.slice(),m:l.g.map(()=>0)};if(w){H().again=1;hist=[];high=false}sel=-1;notes=false;push(x);if(!w)say='Started again. Undo brings it back.';paint()};
+re.onclick=again.onclick=restart;
 $('un').onclick=()=>{if(hist.length>1)hist.pop();tip=null;say='';keep();paint()};
 $('er').onclick=()=>put(0);$('hi').onclick=hint;$('tide').onclick=turn;$('no').onclick=()=>{notes=!notes;say=notes?'Notes on. Numbers go in small.':'';paint()};
 addEventListener('keydown',e=>{const n=l.n,k=e.key;if(e.target.id==='text')return;
@@ -486,7 +491,7 @@ addEventListener('keydown',e=>{const n=l.n,k=e.key;if(e.target.id==='text')retur
  const a={ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[k];
  if(a){if(document.activeElement!==document.body&&!$('board').contains(document.activeElement))return;e.preventDefault();if(sel<0)sel=0;else{const r=Math.floor(sel/n),c=sel%n;if(a===-n&&r||a===n&&r<n-1||a===-1&&c||a===1&&c<n-1)sel+=a}tip=null;say='';paint();$('board').children[sel].focus({preventScroll:true});return}
  if(/^[1-9]$/.test(k)&&+k<=n){put(+k);return}
- if(k==='Backspace'||k==='Delete')put(0);else if(k==='n')$('no').click();else if(k==='h')hint();else if(k==='t')turn()});
+ if(k==='Backspace'||k==='Delete')put(0);else if(k==='n')$('no').click();else if(k==='h')hint();else if(k==='x'){if(!isWon()&&!re.disabled)restart()}else if(k==='t')turn()});
 DailyShell({key:'ebb-and-nine-daily-v1',name:'Ebb and Nine',title:'Today’s sudoku',what:'sudoku',url:'https://sebharmsworth.github.io/seagullscantfly/daily/sudoku/',load,note(t){say=t;paint()},
  result:D=>[`🌊 Right at both tides in ${api.clock(D[0])}. ${D[1]?api.plural(D[1],'hint'):'No hints'}.`]});
 }
